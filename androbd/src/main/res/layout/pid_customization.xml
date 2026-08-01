@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:padding="16dp">
 
     <TextView
         android:id="@+id/data_item"
@@ -20,7 +22,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:labelFor="@id/pid_color"
+            android:labelFor="@id/range_slider"
             android:text="@string/display_range" />
 
         <LinearLayout
@@ -54,16 +56,10 @@
 
         </LinearLayout>
 
-        <SeekBar
-            android:id="@+id/sb_min"
+        <com.google.android.material.slider.RangeSlider
+            android:id="@+id/range_slider"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
-
-        <SeekBar
-            android:id="@+id/sb_max"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:progress="100" />
     </LinearLayout>
 
     <LinearLayout
@@ -75,7 +71,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:labelFor="@id/pid_color"
+            android:labelFor="@id/slider_update_period"
             android:text="@string/update_period_s" />
 
         <LinearLayout
@@ -96,7 +92,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="8"
                 android:gravity="center"
-                android:labelFor="@id/sb_update_period"
+                android:labelFor="@id/slider_update_period"
                 android:text="s" />
 
             <TextView
@@ -108,12 +104,13 @@
 
         </LinearLayout>
 
-        <SeekBar
-            android:id="@+id/sb_update_period"
+        <com.google.android.material.slider.Slider
+            android:id="@+id/slider_update_period"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:max="100"
-            android:progress="100" />
+            android:valueFrom="0"
+            android:valueTo="100"
+            android:value="100" />
 
     </LinearLayout>
 
@@ -139,27 +136,33 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
         android:orientation="horizontal">
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnReset"
+            style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:text="@string/reset_default" />
 
-        <Button
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCancel"
+            style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:text="@android:string/cancel" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnOk"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_marginStart="8dp"
             android:text="@android:string/ok" />
     </LinearLayout>
 </LinearLayout>

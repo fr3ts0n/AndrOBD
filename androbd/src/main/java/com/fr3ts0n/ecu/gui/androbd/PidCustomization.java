@@ -1,18 +1,21 @@
 package com.fr3ts0n.ecu.gui.androbd;
 
-import android.app.Activity;
 import android.content.SharedPreferences;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.Button;
-import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AppCompatActivity;
+
 import com.fr3ts0n.ecu.EcuDataItem;
 import com.fr3ts0n.ecu.EcuDataPv;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.slider.RangeSlider;
+import com.google.android.material.slider.Slider;
+
+import java.util.List;
 
 /**
  * Customisation of OBD data item display
@@ -25,7 +28,7 @@ import com.fr3ts0n.ecu.EcuDataPv;
  * - Re-use preference values at further runs
  */
 public class PidCustomization
-    extends Activity
+    extends AppCompatActivity
 {
     /** Data item to be customized */
     static EcuDataItem item;
@@ -40,22 +43,22 @@ public class PidCustomization
      * Range selection
      */
     TextView tvMin, tvMax, tvUnits, tvUpdate;
-    /** SeekBars for customizing range
+    /** RangeSlider for customizing the display MIN/MAX range
      * @implNote
-     * Since all SeekBars operate on integer values only,
+     * Since RangeSlider operates on integer-valued (float) thumbs only,
      * but final display range is defined in physical (float) values, I decided to use raw values
-     * with item defined limits within SeekBars, but always display and return
+     * with item defined limits within the slider, but always display and return
      * physical item representation (using item specific conversion)
      */
-    SeekBar sbMin, sbMax;
-    /** Seek bar to set expected update period */
-    SeekBar sbUpdatePeriod;
+    RangeSlider rangeSlider;
+    /** Slider to set expected update period */
+    Slider sliderUpdatePeriod;
     /** Display range MIN/MAX values */
     Number dispMin, dispMax;
     /** expected PID update period [ms]*/
     long updatePeriod;
 
-    Button btnCancel, btnOk, btnReset;
+    MaterialButton btnCancel, btnOk, btnReset;
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -81,15 +84,12 @@ public class PidCustomization
         tvMin = findViewById(R.id.range_min);
         tvMax = findViewById(R.id.range_max);
         tvUnits = findViewById(R.id.range_units);
-        sbMin = findViewById(R.id.sb_min);
-        sbMax = findViewById(R.id.sb_max);
-
-        sbMin.setOnSeekBarChangeListener(sbChanged);
-        sbMax.setOnSeekBarChangeListener(sbChanged);
+        rangeSlider = findViewById(R.id.range_slider);
+        rangeSlider.addOnChangeListener(rangeChanged);
 
         tvUpdate = findViewById(R.id.txt_update_period);
-        sbUpdatePeriod = findViewById(R.id.sb_update_period);
-        sbUpdatePeriod.setOnSeekBarChangeListener(sbUpdateChanged);
+        sliderUpdatePeriod = findViewById(R.id.slider_update_period);
+        sliderUpdatePeriod.addOnChangeListener(updatePeriodChanged);
     }
 
     @Override
@@ -108,27 +108,31 @@ public class PidCustomization
         TextView tvUnits = findViewById(R.id.range_units);
         tvUnits.setText((String)item.pv.get(EcuDataPv.FID_UNITS));
 
-        long minValue = item.rawMin();
-        long maxValue = item.rawMax();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-        {
-            sbMin.setMin((int) minValue);
-            sbMax.setMin((int) minValue);
-        }
-        sbMin.setMax((int) maxValue);
-        sbMax.setMax((int) maxValue);
+        float minValue = item.rawMin();
+        float maxValue = item.rawMax();
+        // RangeSlider requires valueFrom < valueTo strictly; guard the (unlikely) degenerate
+        // zero-width-item case that the previous SeekBar-based UI tolerated silently.
+        if (maxValue <= minValue) maxValue = minValue + 1;
+        rangeSlider.setValueFrom(minValue);
+        rangeSlider.setValueTo(maxValue);
 
         // Indicate current display range
         dispMin = (Number) item.pv.get(EcuDataPv.FID_MIN);
         if(dispMin == null) dispMin = item.physMin();
-        sbMin.setProgress((int) item.rawVal(dispMin));
 
         dispMax = (Number) item.pv.get(EcuDataPv.FID_MAX);
         if(dispMax == null) dispMax = item.physMax();
-        sbMax.setProgress((int) item.rawVal(dispMax));
+
+        // Clamp to the slider's configured bounds: a stored preference can fall outside the
+        // item's current range if the item definition changed since it was saved, and unlike
+        // the previous SeekBar (which silently clamped), RangeSlider throws on out-of-bounds
+        // values.
+        float rawDispMin = clamp((float) item.rawVal(dispMin), minValue, maxValue);
+        float rawDispMax = clamp((float) item.rawVal(dispMax), minValue, maxValue);
+        rangeSlider.setValues(Math.min(rawDispMin, rawDispMax), Math.max(rawDispMin, rawDispMax));
 
         updatePeriod = item.updatePeriod_ms;
-        sbUpdatePeriod.setProgress((int)(updatePeriod / 1000));
+        sliderUpdatePeriod.setValue((float)(updatePeriod / 1000));
     }
 
     /**
@@ -226,56 +230,47 @@ public class PidCustomization
     };
 
     /**
-     * Listener for SeekBar changes
+     * Listener for display range (RangeSlider) changes
      */
-    SeekBar.OnSeekBarChangeListener sbChanged = new SeekBar.OnSeekBarChangeListener()
+    RangeSlider.OnChangeListener rangeChanged = new RangeSlider.OnChangeListener()
     {
         @Override
-        public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser)
+        public void onValueChange(RangeSlider slider, float value, boolean fromUser)
         {
             try
             {
                 String format = (String) item.pv.get(EcuDataPv.FID_FORMAT);
-                if(seekBar == sbMin)
-                {
-                    dispMin = item.physVal(progress);
-                    tvMin.setText(String.format(format, dispMin));
-                }
-                else
-                {
-                    dispMax = item.physVal(progress);
-                    tvMax.setText(String.format(format, dispMax));
-                }
+                List<Float> values = slider.getValues();
+                dispMin = item.physVal((long)(float) values.get(0));
+                dispMax = item.physVal((long)(float) values.get(1));
+                tvMin.setText(String.format(format, dispMin));
+                tvMax.setText(String.format(format, dispMax));
             }
             catch(Exception ex)
             {
                 // ignore
             }
         }
-
-        @Override
-        public void onStartTrackingTouch(SeekBar seekBar) { }
-
-        @Override
-        public void onStopTrackingTouch(SeekBar seekBar) { }
     };
 
     /**
-     * Listener for SeekBar UpdatePeriod changes
+     * Listener for update period Slider changes
      */
-    SeekBar.OnSeekBarChangeListener sbUpdateChanged = new SeekBar.OnSeekBarChangeListener()
+    Slider.OnChangeListener updatePeriodChanged = new Slider.OnChangeListener()
     {
         @Override
-        public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser)
+        public void onValueChange(Slider slider, float value, boolean fromUser)
         {
-            updatePeriod = (long)(progress * 1000);
-            tvUpdate.setText(String.valueOf(progress));
+            updatePeriod = (long)(value * 1000);
+            tvUpdate.setText(String.valueOf((int) value));
         }
-
-        @Override
-        public void onStartTrackingTouch(SeekBar seekBar) { }
-
-        @Override
-        public void onStopTrackingTouch(SeekBar seekBar) { }
     };
+
+    /**
+     * Clamp a value to the inclusive range [min, max]
+     */
+    private static float clamp(float value, float min, float max)
+    {
+        return Math.max(min, Math.min(max, value));
+    }
 }
