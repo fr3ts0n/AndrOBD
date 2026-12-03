@@ -99,7 +99,7 @@
     <string name="elm_custom_init_descr">Anpassade ELM-initialiseringskommandon</string>
     <string name="UNDEFINED">Odefinierad</string>
     <string name="INITIALIZING">Initialiserar…</string>
-    <string name="INITIALIZED">INITIERAD</string>
+    <string name="INITIALIZED">Initierad</string>
     <string name="ECU_DETECT">ECU-detektering…</string>
     <string name="ECU_DETECTED">ECU detekterad</string>
     <string name="CONNECTING">Ansluter…</string>
