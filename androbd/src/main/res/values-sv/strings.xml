@@ -2,25 +2,25 @@
 <resources>
     <string name="translation_credits">Översättning av fr3ts0n</string>
     <string name="title_connecting">Ansluter…</string>
-    <string name="title_connected_to">Anslöt %s</string>
+    <string name="title_connected_to">Ansluten till %s</string>
     <string name="logo">Logotyp</string>
     <string name="back_again_to_exit">Tryck bakåt igen för att stänga den här appen</string>
     <string name="action_connect">Anslut</string>
-    <string name="obd_none">INGEN tjänst</string>
+    <string name="obd_none">Ingen tjänst</string>
     <string name="obd_services">OBD-tjänster</string>
-    <string name="obd_veh_info">OBD fordonsinfo</string>
+    <string name="obd_veh_info">OBD-fordonsinformation</string>
     <string name="obd_data">OBD-data</string>
     <string name="obd_codes">OBD-felkoder</string>
     <string name="obd_permanentcodes">OBD-felkoder (permanenta)</string>
-    <string name="obd_pendingcodes">OBD-felkoder (pendlande)</string>
-    <string name="obd_clearcodes">Rensa bort felkoder</string>
+    <string name="obd_pendingcodes">OBD-felkoder (väntande)</string>
+    <string name="obd_clearcodes">Rensa felkoder</string>
     <string name="select_device">Välj adapter</string>
-    <string name="none_paired">Inga parade enheter</string>
+    <string name="none_paired">Inga enheter är ihopparade</string>
     <string name="none_found">Inga enheter hittades</string>
     <string name="title_paired_devices">Parade enheter</string>
     <string name="share">dela</string>
-    <string name="time">Klockslag [s]</string>
-    <string name="chart">Kartlägg</string>
+    <string name="time">Tid [s]</string>
+    <string name="chart">Diagram</string>
     <string name="demo_stopped">DEMO-läget stoppades</string>
     <string name="demo_started">DEMO-läget startades</string>
     <string name="snapshot">ögonblicksbild</string>
@@ -33,21 +33,21 @@
     <string name="demo">Demo…</string>
     <string name="saving_data">Sparar data …</string>
     <string name="loading_data">Laddar data …</string>
-    <string name="dashboard">Instrumentbräda</string>
+    <string name="dashboard">Översikt</string>
     <string name="filter">Valda filter</string>
     <string name="settings">Inställningar</string>
     <string name="common_settings">Vanliga inställningar</string>
-    <string name="metric">metrisk</string>
-    <string name="imperial">imperialistisk</string>
-    <string name="items_for_display_descr">Välj alla dataobjekt som ska visas…</string>
-    <string name="debugging">Avlusar</string>
+    <string name="metric">metriska måttenheter</string>
+    <string name="imperial">brittiska måttenheter</string>
+    <string name="items_for_display_descr">Välj alla dataobjekt som ska visas …</string>
+    <string name="debugging">Felsökning</string>
     <string name="logging_level">Loggningsnivå</string>
-    <string name="keep_screen_on">Behåll den huvudsakliga skärmen på</string>
+    <string name="keep_screen_on">Håll huvudskärmen på</string>
     <string name="app_description">Android-app för fordonsdiagnostik med en ELM327 Bluetooth-adapter</string>
     <string name="service_freezeframes">OBD-ögonblicksbilder</string>
     <string name="obd_clear_info">Detta återställer MIL och rensar all utsläppsrelaterad\n diagnostikinformation, bland annat:\n - Diagnostiska felkoder\n - Stillbildsdata\n - Syresensorns testdata\n - Status för systemövervakningstester\n - Resultat från inbyggda övervakningstester\n - Tillryggalagd sträcka medan MIL varit aktiverad\n - Antal uppvärmningar sedan DTC:erna rensades\n - Tillryggalagd sträcka sedan DTC:erna rensades\n - Motorns drifttid medan MIL varit aktiverad\n - Tid sedan DTC:erna rensades\n\n Andra tillverkarspecifika rensnings- eller återställningsåtgärder kan utföras.\n Dataförlusten kan göra att fordonet går ojämnt under en kort \n period medan ECU:n kalibrerar sig på nytt.</string>
     <string name="send_to">Skicka till</string>
-    <string name="hud">Heads-up-display</string>
+    <string name="hud">Head-up-display</string>
     <string name="measure_system_description">Måttenhetssystem (metriskt/imperialt)</string>
     <string name="measure_system">Mätenheter</string>
     <string name="items_for_display">Dataobjekt att visa</string>
@@ -60,28 +60,28 @@
     <string name="keep_screen_on_description">Stäng inte AV skärmen om huvud-/dataskärm visas</string>
     <string name="development_options">Utvecklingsalternativ</string>
     <string name="dev_opt_description">Alternativ för felsökning och anpassning</string>
-    <string name="extension_files">Protokollets anpassningsfiler (CSV)</string>
+    <string name="extension_files">Protokollanpassningsfiler (CSV)</string>
     <string name="conversions">Datakonverteringar</string>
     <string name="data_items">Dataobjekt</string>
-    <string name="select_extension">Välj fil med .csv-filändelse…</string>
+    <string name="select_extension">Välj CSV-tilläggsfil …</string>
     <string name="extension_loading">Läser in anpassning</string>
     <string name="check_cust_settings">Kontrollera dina anpassningsinställningar\n</string>
     <string name="obd_options">OBD-alternativ</string>
     <string name="obd_opt_description">Alternativ för OBD-protokoll/fordonskommunikation</string>
     <string name="select_protocol">Önskat OBD-protokoll</string>
-    <string name="plugin_manager">Instickshanterare</string>
+    <string name="plugin_manager">Insticksmodulshanterare</string>
     <string name="configure">Konfigurera</string>
     <string name="select_fault_code">Välj felkod…</string>
     <string name="select_medium">Adaptertyp…</string>
     <string name="devices_found">%d USB-enheter funna</string>
-    <string name="min_elm_timeout">Min. ELM-tidsgräns [ms]</string>
+    <string name="min_elm_timeout">Minsta ELM-tidsgräns [ms]</string>
     <string name="unabletoconnect">Kan inte ansluta till enhet</string>
     <string name="connectionlost">Enhetsanslutning förlorades</string>
-    <string name="elm_timeout_descr">Minsta tidsgräns i [ms] att vänta på ELM-svar</string>
+    <string name="elm_timeout_descr">Minsta väntetid [ms] på svar från ELM</string>
     <string name="day_night_mode">Dag-/Nattläge</string>
     <string name="disable_elm_cmds">Inaktiverade ELM-kommandon</string>
     <string name="disable_elm_cmds_descr">aktivera/inaktivera ELM-kommandon</string>
-    <string name="elm_adaptive_timing">Adaptiv ELM-tidtagning</string>
+    <string name="elm_adaptive_timing">Adaptiv ELM-tidsanpassning</string>
     <string name="elm_adaptive_timing_descr">Tillåt adaptiv tidtagning i ELM-drivrutiner?</string>
     <string name="elm_reset_on_nrc">Återställ vid NRC</string>
     <string name="elm_reset_on_nrc_descr">Återställ ELM-adapter vid NRC-fel?</string>
@@ -90,7 +90,7 @@
     <string name="reset_preselections">Återställ senaste förval</string>
     <string name="use_last_settings_description">Använd senaste inställningarna vid uppstart (BT-adress, ECU-adress, visade objekt…)</string>
     <string name="use_last_settings">Använd senaste inställningar</string>
-    <string name="common_settings_description">Vanliga inställningar för app-styrning</string>
+    <string name="common_settings_description">Allmänna inställningar för appstyrning</string>
     <string name="secure_connect">Säker anslutning</string>
     <string name="secure_connect_description">Använd krypterad Bluetooth-anslutning</string>
     <string name="elm_options">ELM-alternativ</string>
@@ -111,12 +111,12 @@
     <string name="RXERROR">RX-fel</string>
     <string name="ERROR">Fel</string>
     <string name="obd_error">OBD-protokollfel</string>
-    <string name="device_address_description">IP-adress för nätverk för ELM-enhet</string>
+    <string name="device_address_description">Nätverks-IP-adress för ELM-enheten</string>
     <string name="device_address">IP-adress för ELM</string>
-    <string name="device_port_description">IP port för nätverk för ELM-enhet</string>
-    <string name="device_port">IP-port för ELM</string>
+    <string name="device_port_description">Nätverksport för ELM-enheten</string>
+    <string name="device_port">ELM-port</string>
     <string name="data_disable_max">Inaktiveringsgräns för dataobjekt</string>
-    <string name="data_disable_max_description">Antal ogiltigt konsekutiva datasvar innan objekt kommer att inaktiveras</string>
+    <string name="data_disable_max_description">Antal ogiltiga datasvar i följd innan objektet inaktiveras</string>
     <string name="autohide_toolbar">Göm verktygsfält</string>
     <string name="autohide_toolbar_description">Göm automatiskt verktygsfält efter fördröjning utan aktivitet</string>
     <string name="autohide_delay">Fördröjning innan verktygsfältet döljs [s]</string>
@@ -135,14 +135,14 @@
     <string name="send_after_export">Skicka efter export</string>
     <string name="send_after_export_descr">Fråga om CSV-fil ska skickas direkt efter export?</string>
     <string name="toolbar_overlay">Visa som överlagring</string>
-    <string name="toolbar_overlay_sum">Visa verktygsfält ovan på huvudskärm</string>
+    <string name="toolbar_overlay_sum">Visa verktygsfältet ovanpå huvudskärmen</string>
     <string name="license">Licensiering…</string>
     <string name="donation">Stöd projektet …</string>
     <string name="libraries">Bibliotek…</string>
     <string name="libraries_sum">Bibliotek som använts i projektet…</string>
     <string name="release_history">Versionshistorik …</string>
     <string name="graphic_design">Grafisk design</string>
-    <string name="long_press_dfc_hint">Klicka och håll in DFC för att söka online …</string>
+    <string name="long_press_dfc_hint">Tryck länge på DFC för att söka online …</string>
     <string name="copied_to_clipboard">Kopierades till klippbordet</string>
     <string name="service_testcontrol">Testkontroll för OBD</string>
     <string name="obd_test_progress">OBD-testkontrollen pågår.\n Kontrollera fordonets reaktion.</string>
@@ -154,18 +154,8 @@
     <string name="full_screen_display_description">Använd helskärm för att visa appen</string>
     <string name="display_color">Visningsfärg</string>
     <string name="customize_display">Anpassa datavisning</string>
-    <string name="update_period_s">Uppdateringsperiod [er]</string>
-    <string name="obd_test_confirm">OBD-testkontroll begärs.
-\n
-\n Den begärda OBD-provningskontrollen kan generera:
-\n - Fordonsrörelse.
-\n - Avgasrök.
-\n - Hög avgastemperatur
-\n - Högt motorljud
-\n - Bränsleångor
-\n - etc.
-\n
-\n Bekräfta att du utför denna testkontroll på egen risk och endast i en säker testmiljö!</string>
+    <string name="update_period_s">Uppdateringsintervall [s]</string>
+    <string name="obd_test_confirm">OBD-testkontroll har begärts.\n\nDen begärda OBD-testkontrollen kan orsaka:\n - att fordonet rör sig\n - avgaser\n - hög avgastemperatur\n - högt motorljud\n - bränsleångor\n - annat\n\nBekräfta att du vill utföra testkontrollen på egen risk och endast i en säker testmiljö!</string>
     <string name="select_ble_device">Välj BLE-adapter</string>
     <string name="language_selection_description">Välj programspråk</string>
     <string name="language_system_default">Systemstandard</string>
