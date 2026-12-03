@@ -44,27 +44,12 @@
     <string name="logging_level">Loggningsnivå</string>
     <string name="keep_screen_on">Behåll den huvudsakliga skärmen på</string>
     <string name="app_description">Android-app för fordonsdiagnostik med en ELM327 Bluetooth-adapter</string>
-    <string name="service_freezeframes">OBD-frysta ramar</string>
-    <string name="obd_clear_info">Detta kommer att åẗerställa MIL och rensa all utsläppsrelaterad
-\n diagnostikinformation, inklusive
-\n - Diagnostiska felkoder
-\n - Stillbildsdata
-\n - Syresensorns testdata
-\n - Status för systemövervakningstester
-\n - Testresultat för övervakning på systemet
-\n - Rest avstånd under vilket MIL varit aktiverat
-\n - Antal uppvärmingar sedan DTCs rensades
-\n - Rest avstånd sedan DTCs rensades
-\n - Körtid för motor under vilken MIL varit aktiverat
-\n - Tid sedan DTCs rensades
-\n
-\n Andra tillverkarspecificka rensnings-/återställningsåtgärder kan inträffa.
-\n Förlusten av data kan få fordonet att köra dåligt under en kort period
-\n medan ECU:n återkalibrerar sig själv.</string>
+    <string name="service_freezeframes">OBD-ögonblicksbilder</string>
+    <string name="obd_clear_info">Detta återställer MIL och rensar all utsläppsrelaterad\n diagnostikinformation, bland annat:\n - Diagnostiska felkoder\n - Stillbildsdata\n - Syresensorns testdata\n - Status för systemövervakningstester\n - Resultat från inbyggda övervakningstester\n - Tillryggalagd sträcka medan MIL varit aktiverad\n - Antal uppvärmningar sedan DTC:erna rensades\n - Tillryggalagd sträcka sedan DTC:erna rensades\n - Motorns drifttid medan MIL varit aktiverad\n - Tid sedan DTC:erna rensades\n\n Andra tillverkarspecifika rensnings- eller återställningsåtgärder kan utföras.\n Dataförlusten kan göra att fordonet går ojämnt under en kort \n period medan ECU:n kalibrerar sig på nytt.</string>
     <string name="send_to">Skicka till</string>
     <string name="hud">Heads-up-display</string>
-    <string name="measure_system_description">Mätsystemsenheter (metriska / brittiska)</string>
-    <string name="measure_system">Mätsystemsenheter</string>
+    <string name="measure_system_description">Måttenhetssystem (metriskt/imperialt)</string>
+    <string name="measure_system">Mätenheter</string>
     <string name="items_for_display">Dataobjekt att visa</string>
     <string name="logging_level_description">Detaljnivå som ska loggas i loggfil för felsökning</string>
     <string name="last_elm">anslut senaste ELM-adaptern igen</string>
@@ -114,7 +99,7 @@
     <string name="elm_custom_init_descr">Anpassade ELM-initialiseringskommandon</string>
     <string name="UNDEFINED">Odefinierad</string>
     <string name="INITIALIZING">Initialiserar…</string>
-    <string name="INITIALIZED">Intialiserad</string>
+    <string name="INITIALIZED">INITIERAD</string>
     <string name="ECU_DETECT">ECU-detektering…</string>
     <string name="ECU_DETECTED">ECU detekterad</string>
     <string name="CONNECTING">Ansluter…</string>
@@ -135,8 +120,8 @@
     <string name="data_disable_max_description">Antal ogiltigt konsekutiva datasvar innan objekt kommer att inaktiveras</string>
     <string name="autohide_toolbar">Göm verktygsfält</string>
     <string name="autohide_toolbar_description">Göm automatiskt verktygsfält efter fördröjning utan aktivitet</string>
-    <string name="autohide_delay">Fördröjning för gömning av verktygsfält [s]</string>
-    <string name="autohide_delay_description">Fördröjning i sekunder utan aktivitet innan verktygsfälet göms</string>
+    <string name="autohide_delay">Fördröjning innan verktygsfältet döljs [s]</string>
+    <string name="autohide_delay_description">Antal sekunder utan aktivitet innan verktygsfältet döljs</string>
     <string name="csv_export_options">Exportalternativ för CSV</string>
     <string name="csv_export_description">Formateringsalternativ för CSV-filer vid export</string>
     <string name="csv_field_delimiter">CSV-fältavgränsare</string>
@@ -161,9 +146,8 @@
     <string name="long_press_dfc_hint">Klicka och håll in DFC för att söka online …</string>
     <string name="copied_to_clipboard">Kopierades till klippbordet</string>
     <string name="service_testcontrol">Testkontroll för OBD</string>
-    <string name="obd_test_progress">OBD-testkontroll pågår.
-\n Kontrollera fordonets reaktion.</string>
-    <string name="comm_baudrate">ELM-baudfrekvens</string>
+    <string name="obd_test_progress">OBD-testkontrollen pågår.\n Kontrollera fordonets reaktion.</string>
+    <string name="comm_baudrate">ELM-adapterns baudhastighet</string>
     <string name="comm_baudrate_description">Hastighet för seriell USB-kommunikation</string>
     <string name="display_range">Visningsområde</string>
     <string name="reset_default">Standard</string>
