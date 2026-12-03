@@ -65,8 +65,7 @@
     <string name="data_items">Dataobjekt</string>
     <string name="select_extension">Välj fil med .csv-filändelse…</string>
     <string name="extension_loading">Läser in anpassning</string>
-    <string name="check_cust_settings">Kontroller dina anpassade inställningar
-\n</string>
+    <string name="check_cust_settings">Kontrollera dina anpassningsinställningar\n</string>
     <string name="obd_options">OBD-alternativ</string>
     <string name="obd_opt_description">Alternativ för OBD-protokoll/fordonskommunikation</string>
     <string name="select_protocol">Önskat OBD-protokoll</string>
