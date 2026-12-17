@@ -1,9 +1,9 @@
-V3.02 - Updates
+V3.0.2 - Fixes and Updates
 
-* General bug fixes and stability improvements
-* Improved Bluetooth communication reliability
-* Fixed screen rotation wake lock handling in Chart and Dashboard views
-* Improved chart rendering for sensors with no changing values
-* Fixed logging behavior when logging is disabled
-* Added clearer settings descriptions for logging level and ECU selector options
-* Updated translations and build/configuration files
+* Refreshed the user interface for a more modern and consistent experience
+* Improved Bluetooth reliability and prevented crashes when the adapter is unavailable
+* Fixed WakeLock leaks on screen rotation in Chart and Dashboard views
+* Improved charts for sensors with unchanged values
+* Prevented log directory creation when logging is disabled
+* Added descriptions for logging level and ECU selector settings
+* Updated translations and build configuration
