@@ -10,7 +10,7 @@ import java.util.ResourceBundle;
 
 public class UTF8Bundle
 {
-    private static ResourceBundle.Control ctrl = null;
+    private static ResourceBundle.Control ctrl = new UTF8Control();
 
     public UTF8Bundle(ResourceBundle.Control control)
     {
