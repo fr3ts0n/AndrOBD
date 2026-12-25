@@ -78,7 +78,7 @@ public class DfcItemAdapter extends ObdItemAdapter
 					break;
 
 				case ObdProt.OBD_SVC_PERMACODES:
-					ivIcon.setImageResource(android.R.drawable.ic_dialog_alert);
+					ivIcon.setImageResource(R.drawable.ic_warning);
 					break;
 			}
 		}

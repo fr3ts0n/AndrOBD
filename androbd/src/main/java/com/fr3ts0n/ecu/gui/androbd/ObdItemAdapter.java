@@ -20,14 +20,14 @@ package com.fr3ts0n.ecu.gui.androbd;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.PorterDuff;
 import android.preference.PreferenceManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.ProgressBar;
 import android.widget.TextView;
+
+import androidx.core.graphics.ColorUtils;
 
 import com.fr3ts0n.androbd.plugin.mgr.PluginManager;
 import com.fr3ts0n.ecu.Conversion;
@@ -37,6 +37,8 @@ import com.fr3ts0n.pvs.IndexedProcessVar;
 import com.fr3ts0n.pvs.PvChangeEvent;
 import com.fr3ts0n.pvs.PvChangeListener;
 import com.fr3ts0n.pvs.PvList;
+
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import org.achartengine.model.XYSeries;
 
@@ -63,7 +65,7 @@ class ObdItemAdapter extends ArrayAdapter<Object>
         TextView tvDescr;
         TextView tvValue;
         TextView tvUnits;
-        ProgressBar progressBar;
+        LinearProgressIndicator progressBar;
         
         ViewHolder(View convertView) {
             tvDescr = convertView.findViewById(R.id.obd_label);
@@ -256,12 +258,14 @@ class ObdItemAdapter extends ArrayAdapter<Object>
                     && max != null
                     && colVal instanceof Number)
             {
-                holder.progressBar.setVisibility(ProgressBar.VISIBLE);
-                holder.progressBar.getProgressDrawable().setColorFilter(pidColor, PorterDuff.Mode.SRC_IN);
+                holder.progressBar.setVisibility(View.VISIBLE);
+                holder.progressBar.setIndicatorColor(pidColor);
+                // faint item colour, so the track also shows on a selected row
+                holder.progressBar.setTrackColor(ColorUtils.setAlphaComponent(pidColor, 0x40));
                 holder.progressBar.setProgress((int) (100 * ((((Number) colVal).doubleValue() - min.doubleValue()) / (max.doubleValue() - min.doubleValue()))));
             } else
             {
-                holder.progressBar.setVisibility(ProgressBar.GONE);
+                holder.progressBar.setVisibility(View.GONE);
             }
 
         } catch (Exception ex)
