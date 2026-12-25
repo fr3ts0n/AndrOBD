@@ -88,7 +88,8 @@ public class SettingsActivity extends AppCompatActivity
 		if ("system".equals(language)) {
 			locale = Resources.getSystem().getConfiguration().locale;
 		} else {
-			locale = new Locale(language);
+			// Accept both BCP-47 tags and Android resource qualifiers such as "zh-rCN" or "pt-rBR".
+			locale = Locale.forLanguageTag(language.replace("-r", "-"));
 		}
 		Locale.setDefault(locale);
 
@@ -100,6 +101,9 @@ public class SettingsActivity extends AppCompatActivity
 			activity.createConfigurationContext(config);
 		}
 		resources.updateConfiguration(config, resources.getDisplayMetrics());
+
+		// Reload message bundle so localized data item labels follow the selected locale.
+		com.fr3ts0n.ecu.prot.obd.Messages.init("com.fr3ts0n.ecu.prot.obd.res.messages");
 	}
 
 	@Override
