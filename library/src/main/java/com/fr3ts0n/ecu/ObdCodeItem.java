@@ -104,11 +104,8 @@ public class ObdCodeItem extends EcuCodeItem
 	 */
 	static String getPCode(int numericCode)
 	{
-		char[] buffer = new char[5];
 		int codeType = numericCode >> 14;
 		int codeVal = numericCode & 0x3FFF;
-		ProtoHeader.setParamValue(ID_CODE_TYPE, TC_PARAMETERS, buffer, codeTypes.substring(codeType, codeType + 1));
-		ProtoHeader.setParamValue(ID_CODE_VALUE, TC_PARAMETERS, buffer, Integer.valueOf(codeVal));
-		return (new String(buffer));
+		return String.format(java.util.Locale.ROOT, "%c%04X", codeTypes.charAt(codeType), codeVal);
 	}
 }
