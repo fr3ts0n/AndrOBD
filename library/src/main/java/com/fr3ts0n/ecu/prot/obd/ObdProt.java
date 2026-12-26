@@ -444,6 +444,22 @@ public class ObdProt extends ProtoHeader
     }
 
     /**
+     * add PID to list of supported PIDs, if it is not listed yet
+     * @param pidCode PID to be added
+     */
+    private void addSupportedPid(int pidCode)
+    {
+        for (ObdPid currPid : pidSupported)
+        {
+            if (currPid.intValue() == pidCode)
+            {
+                return;
+            }
+        }
+        pidSupported.add(new ObdPid(pidCode));
+    }
+
+    /**
      * mark all PIDs supported by the vehicle
      * @param start Start PID (multiple of 0x20) to process bitmask for
      * @param bitmask 32-Bit bitmask which indicates support for the next 32 PIDs
@@ -464,7 +480,7 @@ public class ObdProt extends ProtoHeader
         {
             if ((bitmask & (0x80000000L >> i)) != 0)
             {
-                pidSupported.add(new ObdPid(i + start + 1));
+                addSupportedPid(i + start + 1);
             }
         }
 
