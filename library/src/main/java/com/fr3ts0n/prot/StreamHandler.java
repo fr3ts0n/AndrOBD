@@ -133,6 +133,8 @@ public class StreamHandler implements TelegramWriter, Runnable
 		switch (chr)
 		{
 			// ignore special characters
+			// (ELM adapters may occasionally send NUL bytes)
+			case 0:
 			case 32:
 				break;
 			
@@ -179,7 +181,7 @@ public class StreamHandler implements TelegramWriter, Runnable
 					// otherwise read- and process ...
 					
 					// Is end of stream reached?
-					if ((chr = in.read()) > 0)
+					if ((chr = in.read()) >= 0)
 					{
 						// process incoming data
 						processRxChar(chr);
