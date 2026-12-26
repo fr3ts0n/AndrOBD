@@ -141,8 +141,27 @@ class ObdItemAdapter extends ArrayAdapter<Object>
     {
         // filter PVs with preference selections
         Set<String> pidsToShow = prefs.getStringSet(SettingsActivity.KEY_DATA_ITEMS,
-                                                    (Set<String>) pvs.keySet());
+                                                    getItemKeys(pvs));
         return getMatchingItems(pvs, pidsToShow);
+    }
+
+    /**
+     * get keys of all data items in the list
+     * The placeholder entry, which is set before any data is available,
+     * has a numeric key and is left out.
+     *
+     * @param pvs list of PVs to be handled
+     * @return Set of data item keys
+     */
+    static Set<String> getItemKeys(PvList pvs)
+    {
+        Set<String> keys = new HashSet<>();
+        for (Object key : pvs.keySet())
+        {
+            if (key instanceof String)
+                keys.add((String) key);
+        }
+        return keys;
     }
 
     /**
