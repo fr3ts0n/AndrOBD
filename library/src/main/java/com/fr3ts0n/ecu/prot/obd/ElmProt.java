@@ -1127,20 +1127,39 @@ public class ElmProt
 		return result;
 	}
 	
-	// switch to exit the demo thread
-	public static boolean runDemo;
-	
+	/** thread which is allowed to run the demo loop, null if demo is stopped */
+	private volatile Thread demoThread;
+
+	/**
+	 * Start demo thread.
+	 * A demo thread which is still running gets replaced
+	 */
+	public void startDemo()
+	{
+		Thread thread = new Thread(this, "ElmProt demo");
+		demoThread = thread;
+		thread.start();
+	}
+
+	/**
+	 * Stop demo thread (if there is any)
+	 */
+	public void stopDemo()
+	{
+		demoThread = null;
+	}
+
 	/**
 	 * run threaded loop to simulate incoming telegrams
+	 * - use {@link #startDemo()} to start it
 	 */
 	public void run()
 	{
 		int value = 0;
 		Integer pid;
-		runDemo = true;
-		
+
 		log.info("ELM DEMO thread started");
-		while (runDemo)
+		while (demoThread == Thread.currentThread())
 		{
 			try
 			{
@@ -1160,7 +1179,7 @@ public class ElmProt
 				handleTelegram("18DAF110064100BE3EB811".toCharArray());
 				setStatus(STAT.ECU_DETECTED);
 				
-				while (runDemo)
+				while (demoThread == Thread.currentThread())
 				{
 					switch (service)
 					{
