@@ -85,7 +85,6 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -96,9 +95,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.FileHandler;
 import java.util.logging.Level;
-import java.util.logging.LogRecord;
 import java.util.logging.Logger;
-import java.util.logging.SimpleFormatter;
 
 /**
  * Main Activity for AndrOBD app
@@ -2071,23 +2068,7 @@ public class MainActivity extends PluginManager
                     5,
                     false);
             // Set log message formatter
-            logFileHandler.setFormatter(new SimpleFormatter()
-            {
-                final String format = "%1$tF\t%1$tT.%1$tL\t%4$s\t%3$s\t%5$s%n";
-
-                @SuppressLint("DefaultLocale")
-                @Override
-                public synchronized String format(LogRecord lr)
-                {
-                    return String.format(format,
-                            new Date(lr.getMillis()),
-                            lr.getSourceClassName(),
-                            lr.getLoggerName(),
-                            lr.getLevel().getName(),
-                            lr.getMessage()
-                    );
-                }
-            });
+            logFileHandler.setFormatter(new LogFileFormatter());
             // add file logging ...
             rootLogger.addHandler(logFileHandler);
         } catch (IOException e)
