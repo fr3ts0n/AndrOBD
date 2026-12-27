@@ -6,6 +6,14 @@ import com.fr3ts0n.pvs.PvChangeListener;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -346,5 +354,72 @@ class ElmProtTest
 
 		// ensure CAN address 0x7E8 detected
 		assertEquals(0x7E8, prot.ecuAddresses.first());
+	}
+
+	/**
+	 * Repeated PID support message must not duplicate supported PIDs
+	 * @Verifies AndrOBD #371
+	 */
+	@Test
+	void handleTelegram_RepeatedPidBlock()
+	{
+		prot.setService(ObdProt.OBD_SVC_DATA);
+		prot.handleTelegram("410080000001".toCharArray());
+		prot.handleTelegram("4120C0000000".toCharArray());
+		prot.handleTelegram("4120C0000000".toCharArray());
+
+		// each PID is requested once, before the list wraps around
+		assertEquals(0x01, prot.getNextSupportedPid());
+		assertEquals(0x21, prot.getNextSupportedPid());
+		assertEquals(0x22, prot.getNextSupportedPid());
+		assertEquals(false, prot.pidsWrapped);
+		prot.getNextSupportedPid();
+		assertEquals(true, prot.pidsWrapped);
+	}
+
+	/**
+	 * Adapter messages after a multiline response must not be handled as data
+	 * @Verifies AndrOBD #371
+	 */
+	@Test
+	void handleTelegram_NoDataAfterMultiline()
+	{
+		final List<String> warnings = new ArrayList<>();
+		Logger logger = Logger.getLogger("com.fr3ts0n.prot");
+		Handler handler = new Handler()
+		{
+			@Override
+			public void publish(LogRecord record)
+			{
+				if (record.getLevel().intValue() >= Level.WARNING.intValue())
+				{
+					warnings.add(record.getMessage());
+				}
+			}
+
+			@Override
+			public void flush() {}
+
+			@Override
+			public void close() {}
+		};
+
+		prot.setService(ObdProt.OBD_SVC_VEH_INFO);
+		prot.handleTelegram("0:490401475350".toCharArray());
+		prot.handleTelegram("1:412D3132333435".toCharArray());
+		prot.handleTelegram("2:363738393939".toCharArray());
+		prot.handleTelegram(">".toCharArray());
+
+		logger.addHandler(handler);
+		try
+		{
+			prot.handleTelegram("NODATA".toCharArray());
+			prot.handleTelegram(">".toCharArray());
+		}
+		finally
+		{
+			logger.removeHandler(handler);
+		}
+		assertEquals(Collections.emptyList(), warnings);
 	}
 }

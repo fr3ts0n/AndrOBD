@@ -269,10 +269,7 @@ public class EcuDataItem
 			}
 			else
 			{
-				// get number of padding \0 characters
-				int padChars = 0; while(buffer[ofs + padChars] == 0) padChars++;
-				// copy string content after padding characters ...
-				result = String.copyValueOf(buffer, ofs + padChars, bytes);
+				result = textFromBuffer(buffer);
 			}
             // decrement error counter
             currErrorCount = Math.max(0, currErrorCount -1);
@@ -285,6 +282,30 @@ public class EcuDataItem
             currErrorCount = Math.min(MAX_ERROR_COUNT, currErrorCount +1);
 		}
 		return (result);
+	}
+
+	/**
+	 * get text content from buffer, without leading and trailing \0 padding
+	 *
+	 * @param buffer communication buffer content
+	 * @return text content, or "n/a" if the response ends before this item
+	 */
+	private String textFromBuffer(char[] buffer)
+	{
+		// optional items (i.e. a 2nd calibration ID) may not be part of the response
+		if (ofs >= buffer.length)
+		{
+			return "n/a";
+		}
+		// skip leading padding characters
+		int start = ofs;
+		int maxStart = Math.min(ofs + bytes, buffer.length);
+		while (start < maxStart && buffer[start] == 0) start++;
+		// skip trailing padding characters
+		int end = Math.min(start + bytes, buffer.length);
+		while (end > start && buffer[end - 1] == 0) end--;
+
+		return String.copyValueOf(buffer, start, end - start);
 	}
 
 	/**

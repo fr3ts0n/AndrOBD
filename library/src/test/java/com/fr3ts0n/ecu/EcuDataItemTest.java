@@ -6,6 +6,14 @@ import com.fr3ts0n.pvs.PvLimits;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -191,5 +199,81 @@ class EcuDataItemTest
 		Object clonedVal = cloned.pv.get(EcuDataPv.FID_VALUE);
 		// Clone has its own PV object
 		assertTrue(item.pv != cloned.pv, "Clone should have independent PV");
+	}
+
+	/** Build a text item with 5 characters at the given offset */
+	private EcuDataItem makeTextItem(int offset)
+	{
+		return new EcuDataItem(
+			0x04, offset, 5, 0, 40, 0,
+			null, "%s", null, null, 0L, "Text item", "TEXT"
+		);
+	}
+
+	private static Object textValue(EcuDataItem item, String buffer)
+	{
+		item.updatePvFomBuffer(buffer.toCharArray());
+		return item.pv.get(EcuDataPv.FID_VALUE);
+	}
+
+	/** \0 padding is removed on both ends of a text */
+	@Test
+	void text_paddingIsRemoved()
+	{
+		assertEquals("ABC", textValue(makeTextItem(1), "\1ABC\0\0"));
+		assertEquals("ABC", textValue(makeTextItem(1), "\1\0\0ABC"));
+		assertEquals("", textValue(makeTextItem(1), "\1\0\0\0\0\0"));
+	}
+
+	/** Leading padding does not count for the text length (VIN on ISO protocols) */
+	@Test
+	void text_leadingPaddingExtendsText()
+	{
+		assertEquals("ABCDE", textValue(makeTextItem(1), "\1\0\0\0ABCDE"));
+	}
+
+	/**
+	 * An item missing in the response is no error, so it must not log warnings
+	 * @Verifies AndrOBD #371
+	 */
+	@Test
+	void text_missingItemIsNoError()
+	{
+		final List<String> warnings = new ArrayList<>();
+		Handler handler = new Handler()
+		{
+			@Override
+			public void publish(LogRecord record)
+			{
+				if (record.getLevel().intValue() >= Level.WARNING.intValue())
+				{
+					warnings.add(record.getMessage());
+				}
+			}
+
+			@Override
+			public void flush() {}
+
+			@Override
+			public void close() {}
+		};
+		EcuDataItem item = makeTextItem(6);
+		Logger logger = Logger.getLogger("data.ecu");
+
+		logger.addHandler(handler);
+		try
+		{
+			for (int i = 0; i < 5; i++)
+			{
+				assertEquals("n/a", textValue(item, "\1ABCDE"));
+			}
+		}
+		finally
+		{
+			logger.removeHandler(handler);
+		}
+		assertEquals(Collections.emptyList(), warnings);
+		// the item is still read, once it is part of the response
+		assertEquals("FGHIJ", textValue(item, "\2ABCDEFGHIJ"));
 	}
 }

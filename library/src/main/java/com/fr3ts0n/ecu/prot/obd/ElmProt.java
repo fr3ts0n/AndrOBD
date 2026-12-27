@@ -781,11 +781,14 @@ public class ElmProt
 				// remember this as last received message
 				// do NOT respond immediately
 				lastRxMsg = bufferStr;
+				// this is no data, so it must not be handled as pending data response
+				responsePending = false;
 				break;
 
 			case STOPPED:
 				// remember this as last received message
 				lastRxMsg = bufferStr;
+				responsePending = false;
 				// re-queue last command
 				pushTelegram(String.valueOf(lastCommand));
 				break;
@@ -863,6 +866,7 @@ public class ElmProt
 						// if there is a pending data response, handle it now ...
 						if (responsePending)
 						{
+							responsePending = false;
 							result = handleDataMessage(lastRxMsg);
 						}
 						
