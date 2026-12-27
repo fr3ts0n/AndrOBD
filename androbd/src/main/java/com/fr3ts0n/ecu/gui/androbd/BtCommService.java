@@ -425,6 +425,8 @@ public class BtCommService extends CommService
 		
 		synchronized void cancel()
 		{
+			// end the receive loop, a closed socket may not report an error
+			ser.stop();
 			try
 			{
 				log.log(Level.INFO, "Closing BT socket");

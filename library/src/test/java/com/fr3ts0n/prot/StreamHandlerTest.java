@@ -114,6 +114,23 @@ class StreamHandlerTest
 	}
 
 	/**
+	 * Receive loop has to end when the connection is closed, since the input
+	 * of a closed connection may never report an error
+	 * @Verifies AndrOBD/#371
+	 */
+	@Test
+	void run_StopsOnRequest() throws InterruptedException
+	{
+		StreamHandler handler = new StreamHandler(idleInput(), new ByteArrayOutputStream());
+		Thread thread = start(handler);
+		thread.join(200);
+		assertTrue(thread.isAlive());
+		handler.stop();
+		thread.join(5000);
+		assertFalse(thread.isAlive());
+	}
+
+	/**
 	 * New streams have to work after a failed send on the previous ones
 	 * @Verifies AndrOBD/#371
 	 */
