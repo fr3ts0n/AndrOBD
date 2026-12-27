@@ -401,7 +401,16 @@ public class BtCommService extends CommService
 				// Intentionally ignore
                 log.log(Level.SEVERE, "Comm thread aborted", ex);
 			}
-			connectionLost();
+			// only report a loss if the connection was not closed on purpose
+			boolean isLost;
+			synchronized (BtCommService.this)
+			{
+				isLost = (mBtWorkerThread == this);
+			}
+			if (isLost)
+			{
+				connectionLost();
+			}
 		}
 
 		/**

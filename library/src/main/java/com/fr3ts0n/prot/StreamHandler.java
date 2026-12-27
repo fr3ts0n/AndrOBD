@@ -40,6 +40,8 @@ public class StreamHandler implements TelegramWriter, Runnable
 	private static final Logger log = Logger.getLogger("stream");
 	private InputStream in;
 	private BufferedWriter out;
+	/** connection is lost, since sending has failed */
+	private volatile boolean txFailed = false;
 	
 	private TelegramListener messageHandler;
 	// current receive message
@@ -72,6 +74,7 @@ public class StreamHandler implements TelegramWriter, Runnable
 		/* Output uses BufferedWriter with buffer size 1 byte to trigger
 		   flushing on every outgoing byte [$Fix #AndrOBD-27] */
 		out = new BufferedWriter(new OutputStreamWriter(outStream), 1);
+		txFailed = false;
 	}
 	
 	/* (non-Javadoc)
@@ -112,6 +115,8 @@ public class StreamHandler implements TelegramWriter, Runnable
 				{
 					log.log(Level.SEVERE, "TX error:'"
 					           + ProtUtils.hexDumpBuffer(buffer) + "'", ex);
+					// end the receive loop, the input may never report the loss
+					txFailed = true;
 				}
 			}
 		}).start();
@@ -172,8 +177,8 @@ public class StreamHandler implements TelegramWriter, Runnable
 		log.info("RX Thread started");
 		try
 		{
-			// loop until stream closed / invalid
-			while (true)
+			// loop until stream closed / invalid, or sending has failed
+			while (!txFailed)
 			{
 				// if no data available, then wait for it
 				if (in.available() > 0)
