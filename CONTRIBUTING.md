@@ -44,7 +44,7 @@ From the command line:
 ./gradlew assembleDebug  # debug APK only
 ```
 
-**Minimum requirements:** JDK 17, Android SDK with build-tools for API 36.
+**Minimum requirements:** JDK 17, Android SDK with the platform for API 37.
 
 ---
 
@@ -52,20 +52,19 @@ From the command line:
 
 You can exercise most app features without an OBD adapter or a vehicle:
 
-1. Turn **off** Bluetooth on your device (or use an emulator with no BT).
-2. In AndrOBD settings, set **OBD Settings → Adapter type** to **Bluetooth**.
-3. Launch the app and **reject** the Bluetooth permission request.
+1. In AndrOBD settings, set **OBD options → Adapter type** to **DEMO** (the default on a new installation).
+2. Restart AndrOBD.
 
-AndrOBD will enter **Demo mode**, streaming simulated vehicle data.
+AndrOBD will start in **Demo mode**, streaming simulated vehicle data. No Bluetooth is needed.
 
 ---
 
 ## Coding conventions
 
-- **Language:** Java is the primary language. Kotlin is also supported (since v2.0) and is welcome for new files.
+- **Language:** Java is the primary language. The `library` module stays plain Java, without Android dependencies. Kotlin is accepted for new Android-specific functionality. Fixes and extensions stay in the language of the module, unless there is a strong advantage in changing it.
 - **Style:** Follow the conventions of the surrounding code. Indentation is tabs.
 - **Logging:** Use the existing `java.util.logging.Logger` instance in each class — avoid `System.out`, `System.err`, or `e.printStackTrace()`.
-- **Backwards compatibility:** The app targets a wide API range (17–36). Be careful to guard any API that was introduced after API 17 with a `Build.VERSION.SDK_INT` check, or note in your PR if you are intentionally raising the minimum.
+- **Backwards compatibility:** The app targets a wide API range (23–37). Be careful to guard any API that was introduced after API 23 with a `Build.VERSION.SDK_INT` check, or note in your PR if you are intentionally raising the minimum.
 - **Tests:** New logic is welcome with JUnit tests under `androbd/src/test/`. The existing test suite can be run with `./gradlew test`.
 
 ---
