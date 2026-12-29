@@ -422,4 +422,45 @@ class ElmProtTest
 		}
 		assertEquals(Collections.emptyList(), warnings);
 	}
+
+	/** @return number of running demo threads, after giving stopped ones time to finish */
+	private static long countDemoThreads() throws InterruptedException
+	{
+		Thread.sleep(1000);
+		return Thread.getAllStackTraces().keySet().stream()
+			.filter(thread -> "ElmProt demo".equals(thread.getName()))
+			.count();
+	}
+
+	/**
+	 * Stopping the demo has to work even before its thread got to run
+	 * @Verifies AndrOBD/#389
+	 */
+	@Test
+	void stopDemo_RightAfterStart() throws InterruptedException
+	{
+		ElmProt demo = new ElmProt();
+		demo.startDemo();
+		demo.stopDemo();
+		assertEquals(0, countDemoThreads());
+	}
+
+	/**
+	 * A quick restart must not leave the previous demo thread running
+	 * @Verifies AndrOBD/#389
+	 */
+	@Test
+	void startDemo_RestartKeepsSingleThread() throws InterruptedException
+	{
+		ElmProt demo = new ElmProt();
+		demo.startDemo();
+		// let the demo loop get started
+		Thread.sleep(200);
+		demo.stopDemo();
+		demo.startDemo();
+		long running = countDemoThreads();
+		demo.stopDemo();
+		assertEquals(1, running);
+		assertEquals(0, countDemoThreads());
+	}
 }

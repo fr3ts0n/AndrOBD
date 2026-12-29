@@ -1918,12 +1918,27 @@ public class MainActivity extends PluginManager
     }
 
     /**
+     * Get the mode to be set for a requested mode.
+     * Going online with the demo medium is demo mode, it needs to be known as such to be stopped again
+     *
+     * @param mode   requested mode
+     * @param medium selected communication medium
+     * @return mode to be set
+     */
+    static MODE effectiveMode(MODE mode, CommService.MEDIUM medium)
+    {
+        return (mode == MODE.ONLINE && medium == CommService.MEDIUM.DEMO) ? MODE.DEMO : mode;
+    }
+
+    /**
      * set new operating mode
      *
      * @param mode new mode
      */
     private void setMode(MODE mode)
     {
+        mode = effectiveMode(mode, CommService.medium);
+
         // if this is a mode change, or file reload ...
         if (mode != this.mode || mode == MODE.FILE)
         {
@@ -1944,10 +1959,6 @@ public class MainActivity extends PluginManager
                 case ONLINE:
                     switch (CommService.medium)
                     {
-                        case DEMO:
-                            startDemoService();
-                            break;
-
                         case BLUETOOTH:
                             if (mBluetoothAdapter == null || !mBluetoothAdapter.isEnabled())
                             {
@@ -2178,9 +2189,10 @@ public class MainActivity extends PluginManager
      */
     private void stopDemoService()
     {
+        // always stop the thread, it must never run along with a real connection
+        CommService.elm.stopDemo();
         if (getMode() == MODE.DEMO)
         {
-            ElmProt.runDemo = false;
             Toast.makeText(this, getString(R.string.demo_stopped), Toast.LENGTH_SHORT).show();
         }
     }
@@ -2201,9 +2213,7 @@ public class MainActivity extends PluginManager
             setMenuItemVisible(R.id.disconnect, !allowConnect);
 
             setMenuItemEnable(R.id.obd_services, true);
-            /* The Thread object for processing the demo mode loop */
-            Thread demoThread = new Thread(CommService.elm);
-            demoThread.start();
+            CommService.elm.startDemo();
         }
     }
 
