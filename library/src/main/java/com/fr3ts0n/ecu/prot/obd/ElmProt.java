@@ -92,6 +92,11 @@ public class ElmProt
 	 * last detected message counter ID
 	 */
 	private int lastMsgId = 0;
+	/**
+	 * state of the adapter's header echo as last set by us:
+	 * TRUE = ATH1 sent, FALSE = ATH0 sent, NULL = not (yet) known
+	 */
+	private Boolean headersEnabled = null;
 
 	/**
 	 * ELM protocol ID's
@@ -526,8 +531,40 @@ public class ElmProt
 		{
 			// get last cmd stack element
 			String cmd = cmdStack.pop();
+			// keep track of the header echo state, whichever way the command got queued
+			trackHeaderState(cmd);
 			// send the telegram
 			sendTelegram(cmd.toCharArray());
+		}
+	}
+
+	/**
+	 * Record the header echo state of a command about to be sent.
+	 *
+	 * ISO replies carry a 3 byte header only while the adapter echoes headers,
+	 * so the state has to be known to tell a headerless data reply from a
+	 * telegram that merely happens to satisfy the checksum.
+	 *
+	 * @param cmd command about to be sent to the adapter
+	 */
+	private void trackHeaderState(String cmd)
+	{
+		String cmdUpper = cmd.toUpperCase();
+		String headerCmd = CMD.SETHEADER.toString();
+		if ((headerCmd + "1").equals(cmdUpper))
+		{
+			headersEnabled = Boolean.TRUE;
+		}
+		else if ((headerCmd + "0").equals(cmdUpper))
+		{
+			headersEnabled = Boolean.FALSE;
+		}
+		else if (CMD.RESET.toString().equals(cmdUpper)
+		         || CMD.WARMSTART.toString().equals(cmdUpper)
+		         || CMD.DEFAULTS.toString().equals(cmdUpper))
+		{
+			// the adapter falls back to its own defaults here, so stop assuming what we set
+			headersEnabled = null;
 		}
 	}
 
@@ -700,7 +737,8 @@ public class ElmProt
 	{
 		boolean result = false;
 		// ISO Header=3bytes, footer=1byte > min 8 hex digits
-		if(buffer.length > 8)
+		// and a header is only present while the adapter echoes headers
+		if(buffer.length > 8 && !Boolean.FALSE.equals(headersEnabled))
 		{
 			try {
 				int i;
