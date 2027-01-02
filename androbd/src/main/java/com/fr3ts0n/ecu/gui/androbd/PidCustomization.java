@@ -64,6 +64,12 @@ public class PidCustomization
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
+        // The item isn't kept if Android restarts the app in the background
+        if (item == null)
+        {
+            finish();
+            return;
+        }
         setContentView(R.layout.pid_customization);
 
         btnOk       = findViewById(R.id.btnOk);
@@ -92,12 +98,18 @@ public class PidCustomization
         tvUpdate = findViewById(R.id.txt_update_period);
         sliderUpdatePeriod = findViewById(R.id.slider_update_period);
         sliderUpdatePeriod.addOnChangeListener(updatePeriodChanged);
+
+        showItem();
     }
 
-    @Override
-    protected void onResume()
+    /**
+     * Show the current settings of the data item
+     * @implNote
+     * Called on creation only: the sliders restore unsaved positions after that, if the
+     * activity is re-created (e.g. on a change of the font size)
+     */
+    private void showItem()
     {
-        super.onResume();
         TextView tv = findViewById(R.id.data_item);
         tv.setText((String)item.pv.get(EcuDataPv.FID_DESCRIPT));
 
