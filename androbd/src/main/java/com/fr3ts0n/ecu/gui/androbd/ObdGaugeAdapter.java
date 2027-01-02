@@ -155,8 +155,12 @@ class ObdGaugeAdapter extends RecyclerView.Adapter<ObdGaugeAdapter.GaugeViewHold
 		holder.gauge.setUnit(currPv.getUnits());
 		holder.gauge.setSpeedTextListener(aFloat -> String.format(format, aFloat));
 
-		holder.gauge.setMinSpeed(minValue.floatValue());
-		holder.gauge.setMaxSpeed(maxValue.floatValue());
+		// Set both limits at once: the gauge throws if MIN isn't below MAX, which also
+		// happens in between if a new MIN is above the previous MAX (initially 100)
+		float minSpeed = Math.min(minValue.floatValue(), maxValue.floatValue());
+		float maxSpeed = Math.max(minValue.floatValue(), maxValue.floatValue());
+		if (minSpeed == maxSpeed) maxSpeed = Math.max(minSpeed + 1, Math.nextUp(minSpeed));
+		holder.gauge.setMinMaxSpeed(minSpeed, maxSpeed);
 		holder.gauge.speedTo(value.floatValue());
 	}
 }
