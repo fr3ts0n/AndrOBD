@@ -423,6 +423,74 @@ class ElmProtTest
 		assertEquals(Collections.emptyList(), warnings);
 	}
 
+	/**
+	 * A headerless data reply whose last byte happens to match the sum of the
+	 * others must not be taken for an ISO telegram: with header echo switched
+	 * off there is no header to strip.
+	 * @Verifies AndrOBD/#373
+	 */
+	@Test
+	void handleTelegram_HeaderlessReplyWithMatchingChecksum()
+	{
+		ElmProt local = new ElmProt();
+		local.setStatus(ElmProt.STAT.CONNECTED);
+		// headers off, as set by setEcuAddress() and after the ECU detection query
+		local.sendCommand(ElmProt.CMD.SETHEADER, 0);
+		local.setService(ObdProt.OBD_SVC_DATA);
+
+		// 0x41 + 0x00 + 0xBE + 0x3E + 0xA8 + 0x17 = 0x1FC, last byte 0xFC
+		local.handleTelegram("4100BE3EA817FC".toCharArray());
+		// PID's 1,3,4,5,6,7 set
+		assertEquals(1, local.getNextSupportedPid());
+		assertEquals(3, local.getNextSupportedPid());
+		assertEquals(4, local.getNextSupportedPid());
+		assertEquals(5, local.getNextSupportedPid());
+		assertEquals(6, local.getNextSupportedPid());
+		assertEquals(7, local.getNextSupportedPid());
+	}
+
+	/**
+	 * With header echo switched on, the same checksum match identifies a real
+	 * ISO telegram and the 3 byte header plus checksum are stripped.
+	 * @Verifies AndrOBD/#373
+	 */
+	@Test
+	void handleTelegram_IsoHeaderStrippedWithHeadersEnabled()
+	{
+		ElmProt local = new ElmProt();
+		local.setStatus(ElmProt.STAT.CONNECTED);
+		local.sendCommand(ElmProt.CMD.SETHEADER, 1);
+		local.setService(ObdProt.OBD_SVC_DATA);
+
+		// ISO header 86F110, payload 4100BE3EB811, checksum 8D
+		local.handleTelegram("86F1104100BE3EB8118D".toCharArray());
+		// PID's 1,3,4,5,6,7 set
+		assertEquals(1, local.getNextSupportedPid());
+		assertEquals(3, local.getNextSupportedPid());
+		assertEquals(4, local.getNextSupportedPid());
+	}
+
+	/**
+	 * While the header state is unknown - no ATH0/ATH1 was sent - the previous
+	 * checksum-only detection is kept, so adapters driven without those
+	 * commands behave as before.
+	 * @Verifies AndrOBD/#373
+	 */
+	@Test
+	void handleTelegram_IsoHeaderStrippedWhileHeaderStateUnknown()
+	{
+		ElmProt local = new ElmProt();
+		local.setStatus(ElmProt.STAT.CONNECTED);
+		local.setService(ObdProt.OBD_SVC_DATA);
+
+		// ISO header 86F110, payload 4100BE3EB811, checksum 8D
+		local.handleTelegram("86F1104100BE3EB8118D".toCharArray());
+		// PID's 1,3,4,5,6,7 set
+		assertEquals(1, local.getNextSupportedPid());
+		assertEquals(3, local.getNextSupportedPid());
+		assertEquals(4, local.getNextSupportedPid());
+	}
+
 	/** @return number of running demo threads, after giving stopped ones time to finish */
 	private static long countDemoThreads() throws InterruptedException
 	{
