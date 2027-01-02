@@ -132,7 +132,10 @@ public class PidCustomization
         rangeSlider.setValues(Math.min(rawDispMin, rawDispMax), Math.max(rawDispMin, rawDispMax));
 
         updatePeriod = item.updatePeriod_ms;
-        sliderUpdatePeriod.setValue((float)(updatePeriod / 1000));
+        // Same guard as above: a stored period beyond the slider's limits would throw
+        sliderUpdatePeriod.setValue(clamp((float)(updatePeriod / 1000),
+                                          sliderUpdatePeriod.getValueFrom(),
+                                          sliderUpdatePeriod.getValueTo()));
     }
 
     /**
