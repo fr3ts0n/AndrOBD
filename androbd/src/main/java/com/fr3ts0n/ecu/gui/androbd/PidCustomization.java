@@ -129,6 +129,8 @@ public class PidCustomization
         rangeSlider.setValueFrom(0);
         rangeSlider.setValueTo(rangeSteps.getCount());
         rangeSlider.setStepSize(1);
+        // MIN and MAX must differ
+        rangeSlider.setMinSeparationValue(1);
         rangeSlider.setValues((float) posMin, (float) posMax);
 
         updatePeriod = item.updatePeriod_ms;
