@@ -1,17 +1,19 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?android:activatedBackgroundIndicator"
     android:orientation="vertical"
-    android:padding="4dp">
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="4dp">
 
     <TextView
         android:id="@+id/obd_label"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textAppearance="?android:attr/textAppearanceSmall"
-        android:textColor="?android:attr/textColorSecondary"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:ellipsize="end"
         android:maxLines="2" />
 
@@ -25,8 +27,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textAppearance="?android:attr/textAppearanceMedium"
-            android:textColor="?android:attr/textColorPrimary"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="?attr/colorOnSurface"
             android:ellipsize="end"
             android:maxLines="1" />
 
@@ -34,8 +36,8 @@
             android:id="@+id/obd_value"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textAppearance="?android:attr/textAppearanceMedium"
-            android:textColor="?android:attr/textColorPrimary"
+            android:textAppearance="?attr/textAppearanceTitleLarge"
+            android:textColor="?attr/colorOnSurface"
             android:textStyle="bold"
             android:gravity="end" />
 
@@ -43,17 +45,19 @@
             android:id="@+id/obd_icon"
             android:layout_width="24dp"
             android:layout_height="24dp"
+            android:layout_marginStart="8dp"
             android:visibility="gone"
             android:src="@drawable/ic_code" />
 
     </LinearLayout>
 
-    <ProgressBar
+    <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/bar"
-        style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="4dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
         android:visibility="gone"
-        android:max="100" />
+        android:max="100"
+        app:trackStopIndicatorSize="0dp" />
 
 </LinearLayout>
