@@ -45,12 +45,12 @@ public class PidCustomization
     TextView tvMin, tvMax, tvUnits, tvUpdate;
     /** RangeSlider for customizing the display MIN/MAX range
      * @implNote
-     * Since RangeSlider operates on integer-valued (float) thumbs only,
-     * but final display range is defined in physical (float) values, I decided to use raw values
-     * with item defined limits within the slider, but always display and return
-     * physical item representation (using item specific conversion)
+     * The slider counts positions, rangeSteps converts them from/to physical values
      */
     RangeSlider rangeSlider;
+    RangeSteps rangeSteps;
+    /** Slider positions of the display range */
+    int posMin, posMax;
     /** Slider to set expected update period */
     Slider sliderUpdatePeriod;
     /** Display range MIN/MAX values */
@@ -86,6 +86,8 @@ public class PidCustomization
         tvUnits = findViewById(R.id.range_units);
         rangeSlider = findViewById(R.id.range_slider);
         rangeSlider.addOnChangeListener(rangeChanged);
+        // Show the physical value in the label above the thumb, not the slider position
+        rangeSlider.setLabelFormatter(value -> formatValue(rangeSteps.valueAt((int) value)));
 
         tvUpdate = findViewById(R.id.txt_update_period);
         sliderUpdatePeriod = findViewById(R.id.slider_update_period);
@@ -108,14 +110,6 @@ public class PidCustomization
         TextView tvUnits = findViewById(R.id.range_units);
         tvUnits.setText((String)item.pv.get(EcuDataPv.FID_UNITS));
 
-        float minValue = item.rawMin();
-        float maxValue = item.rawMax();
-        // RangeSlider requires valueFrom < valueTo strictly; guard the (unlikely) degenerate
-        // zero-width-item case that the previous SeekBar-based UI tolerated silently.
-        if (maxValue <= minValue) maxValue = minValue + 1;
-        rangeSlider.setValueFrom(minValue);
-        rangeSlider.setValueTo(maxValue);
-
         // Indicate current display range
         dispMin = (Number) item.pv.get(EcuDataPv.FID_MIN);
         if(dispMin == null) dispMin = item.physMin();
@@ -123,16 +117,22 @@ public class PidCustomization
         dispMax = (Number) item.pv.get(EcuDataPv.FID_MAX);
         if(dispMax == null) dispMax = item.physMax();
 
-        // Clamp to the slider's configured bounds: a stored preference can fall outside the
-        // item's current range if the item definition changed since it was saved, and unlike
-        // the previous SeekBar (which silently clamped), RangeSlider throws on out-of-bounds
-        // values.
-        float rawDispMin = clamp((float) item.rawVal(dispMin), minValue, maxValue);
-        float rawDispMax = clamp((float) item.rawVal(dispMax), minValue, maxValue);
-        rangeSlider.setValues(Math.min(rawDispMin, rawDispMax), Math.max(rawDispMin, rawDispMax));
+        tvMin.setText(formatValue(dispMin));
+        tvMax.setText(formatValue(dispMax));
+
+        rangeSteps = new RangeSteps(item.physMin().doubleValue(), item.physMax().doubleValue(),
+                                    (String) item.pv.get(EcuDataPv.FID_FORMAT));
+        int pos1 = rangeSteps.positionOf(dispMin.doubleValue());
+        int pos2 = rangeSteps.positionOf(dispMax.doubleValue());
+        posMin = Math.min(pos1, pos2);
+        posMax = Math.max(pos1, pos2);
+        rangeSlider.setValueFrom(0);
+        rangeSlider.setValueTo(rangeSteps.getCount());
+        rangeSlider.setStepSize(1);
+        rangeSlider.setValues((float) posMin, (float) posMax);
 
         updatePeriod = item.updatePeriod_ms;
-        // Same guard as above: a stored period beyond the slider's limits would throw
+        // A stored period beyond the slider's limits would throw
         sliderUpdatePeriod.setValue(clamp((float)(updatePeriod / 1000),
                                           sliderUpdatePeriod.getValueFrom(),
                                           sliderUpdatePeriod.getValueTo()));
@@ -240,18 +240,21 @@ public class PidCustomization
         @Override
         public void onValueChange(RangeSlider slider, float value, boolean fromUser)
         {
-            try
+            List<Float> values = slider.getValues();
+            int newMin = values.get(0).intValue();
+            int newMax = values.get(1).intValue();
+            // Stored limits may lie between two positions: only change them if their thumb moves
+            if (newMin != posMin)
             {
-                String format = (String) item.pv.get(EcuDataPv.FID_FORMAT);
-                List<Float> values = slider.getValues();
-                dispMin = item.physVal((long)(float) values.get(0));
-                dispMax = item.physVal((long)(float) values.get(1));
-                tvMin.setText(String.format(format, dispMin));
-                tvMax.setText(String.format(format, dispMax));
+                posMin = newMin;
+                dispMin = rangeSteps.valueAt(newMin);
+                tvMin.setText(formatValue(dispMin));
             }
-            catch(Exception ex)
+            if (newMax != posMax)
             {
-                // ignore
+                posMax = newMax;
+                dispMax = rangeSteps.valueAt(newMax);
+                tvMax.setText(formatValue(dispMax));
             }
         }
     };
@@ -268,6 +271,21 @@ public class PidCustomization
             tvUpdate.setText(String.valueOf((int) value));
         }
     };
+
+    /**
+     * Format a physical value the same way as the data item does
+     */
+    private String formatValue(Number value)
+    {
+        try
+        {
+            return String.format((String) item.pv.get(EcuDataPv.FID_FORMAT), value);
+        }
+        catch (Exception ex)
+        {
+            return String.valueOf(value);
+        }
+    }
 
     /**
      * Clamp a value to the inclusive range [min, max]
